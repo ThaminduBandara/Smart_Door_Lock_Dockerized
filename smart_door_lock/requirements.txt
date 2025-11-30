@@ -1,0 +1,6 @@
+Flask==2.2.5
+mysql-connector-python
+requests==2.31.0
+flask-cors
+Werkzeug==2.3.7
+

@@ -1,0 +1,7 @@
+
+{
+  "python.analysis.reportMissingImports": "none",
+  "python.analysis.typeCheckingMode": "off",
+  "python-envs.defaultEnvManager": "ms-python.python:system",
+  "python-envs.pythonProjects": []
+}

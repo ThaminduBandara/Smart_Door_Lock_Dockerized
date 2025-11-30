@@ -1,0 +1,121 @@
+version: "3.8"
+
+services:
+  db:
+    image: mysql:8.1                # Changed from mariadb:11.1 to MySQL 8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${MYSQL_PORT}:3306"
+    networks:
+      - sdl_network
+
+  backend:
+    image: ${BACKEND_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
+      FLASK_DEBUG: 0               # FLASK_ENV is deprecated, using FLASK_DEBUG
+      PORT: 5001
+    ports:
+      - "${BACKEND_PORT}:5001"
+    networks:
+      - sdl_network
+
+  frontend:
+    build:
+      context: ./SmartDoorLock
+      dockerfile: Dockerfile
+    image: ${FRONTEND_IMAGE:-smartdoorlock_frontend:local}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT}:80"
+    networks:
+      - sdl_network
+
+# Define volumes
+volumes:
+  db_data:
+
+# Define networks
+networks:
+  sdl_network:
+    driver: bridge
+
+
+
+# services:
+#   db:
+#     image: mariadb:11.1
+#     restart: unless-stopped
+#     environment:
+#       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+#       MYSQL_DATABASE: ${MYSQL_DATABASE}
+#       MYSQL_USER: ${MYSQL_USER}
+#       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+#     volumes:
+#       - db_data:/var/lib/mysql
+#       - ./db/init:/docker-entrypoint-initdb.d:ro
+#     ports:
+#       - "${MYSQL_PORT}:3306"
+#     # healthcheck:
+#     #   test: ["CMD-SHELL", "mysqladmin ping -h localhost -u${MYSQL_USER} -p${MYSQL_PASSWORD} --silent"]
+#     #   interval: 10s
+#     #   timeout: 5s
+#     #   retries: 10
+#     networks:
+#       - sdl_network
+
+#   backend:
+#     image: ${BACKEND_IMAGE}
+#     restart: unless-stopped
+#     depends_on:
+#       - db
+#         # condition: service_healthy
+#     environment:
+#       DB_HOST: db
+#       DB_PORT: 3306
+#       DB_USER: ${MYSQL_USER}
+#       DB_PASS: ${MYSQL_PASSWORD}
+#       DB_NAME: ${MYSQL_DATABASE}
+#       FLASK_ENV: production
+#       PORT: 5001
+#     ports:
+#       - "${BACKEND_PORT}:5001"
+#     networks:
+#       - sdl_network
+
+#   frontend:
+#     image: ${FRONTEND_IMAGE}
+#     restart: unless-stopped
+#     depends_on:
+#       - backend
+#     ports:
+#       - "${FRONTEND_PORT}:80"
+#     networks:
+#       - sdl_network
+
+# # Define volumes
+# volumes:
+#   db_data:
+
+# # Define networks
+# networks:
+#   sdl_network:
+#     driver: bridge
+
